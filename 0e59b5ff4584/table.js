@@ -1,0 +1,92 @@
+// Draws the table: the two halves, and the hand. The other half is turned round, as on a real table: its Characters face yours.
+
+import { paintOf, pictureOf, smallCard } from './cards.js';
+import { esc, namesOf } from './sight.js';
+
+export const cardKey = uid => `card${uid}`;
+export const donKey = (kind, side) => `${kind}${side}`; // the active or the rested DON!! cards of a player
+
+const seatOf = ({ view, solo, seats }, side) => seats?.[side] ?? (solo ? (side === view.player ? 'decides now' : 'waits') : side === view.player ? 'You' : 'Computer');
+const SIGNS = [
+  '<svg viewBox="0 0 24 24"><path d="M12 2.5a8.5 8.5 0 0 0-8.5 8.5c0 2.9 1.3 4.7 3 5.8V20a1.5 1.5 0 0 0 1.5 1.5h8A1.5 1.5 0 0 0 17.5 20v-3.2c1.7-1.1 3-2.9 3-5.8A8.5 8.5 0 0 0 12 2.5zM8.5 9a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zm7 0a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM12 13.5l1.3 2.6h-2.6z" fill="currentColor" fill-rule="evenodd"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M12 8v13M7.5 11.5h9M4 13.5a8 7.5 0 0 0 16 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="5" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+];
+/** A square or a round sign: always the same for a player, also when the table turns. */
+export const signHtml = (phones, side) => `<i class="sign${side + 1} ${phones ? 'drawn' : ''}">${phones ? SIGNS[side] : side + 1}</i>`;
+const nameplate = (sight, side) => `<b class="plate">${signHtml(sight.phones, side)}${namesOf(sight.phones)[side]} <small>${seatOf(sight, side)}</small></b>`;
+const empty = words => `<span class="void">${words}</span>`;
+/** The distance between cards that lie in a row or a pile, so that they fit: as far apart as possible, up to `most`. */
+const stepFor = (cards, room, most) => Math.min(most, room / Math.max(1, cards - 1)).toFixed(2);
+
+/** The cards lie on their side, one over the other: the top one is seen whole. */
+function lifeHtml({ view }, cards) {
+  const step = stepFor(cards.length, 11.8 - 6, 1.7); // a card is 6rem high, see .lifecard
+  const pile = cards.toReversed().map((card, i) => {
+    const place = `top:${(i * step).toFixed(2)}rem`;
+    if (!card) return `<i class="lifecard" style="${place}"></i>`;
+    const { colors, name } = view.cards[card.id];
+    return `<button class="lifecard up" tabindex="-1" data-uid="${card.uid}" data-key="" style="${place};--paint:${paintOf(colors)}">${esc(name)}</button>`;
+  });
+  const isOut = !cards.length && view.turn > 0;
+  return `<div class="life ${isOut ? 'out' : ''}">
+    <div class="total"><b>${cards.length}</b>Life</div><div class="stack">${pile.join('') || empty(isOut ? 'No Life left' : 'Life')}</div></div>`;
+}
+
+/** The cost area: active DON!! cards upright, rested ones sideways, each kind with its number. */
+function costArea({ active, rested, held }, side, mark) {
+  const group = (kind, amount, room, most) => {
+    const { marks = '', count = 0, which, tab } = mark(donKey(kind, side));
+    const step = stepFor(amount, room, most);
+    const cards = Array.from({ length: amount }, (_, i) => {
+      const isPicked = which ? which.includes(i) : i < count;
+      const place = `left:${(i * step).toFixed(2)}rem`;
+      return `<button class="don ${kind} ${marks.replace('picked', '')} ${isPicked ? 'picked' : ''}" data-key="${donKey(kind, side)}" data-i="${i}" tabindex="${tab && !i ? 0 : -1}" aria-label="${kind} DON!!" style="${place}">DON!!</button>`;
+    });
+    return `<div class="dongroup ${kind}"><div class="total"><b>${amount}</b>${kind}</div><div class="row">${cards.join('')}</div></div>`;
+  };
+  return `<div class="costarea">${group('active', active, 17.6, 3.6)}${group('rested', rested, 16.2, 4.8)}
+    ${held ? `<small class="held">${held} rested: not active next turn</small>` : ''}</div>`;
+}
+
+/** @param mark what the question says about a key: { marks, number, doing, count, which, tab }, see ask.js: `count` and `which` are about DON!! cards */
+export function halfHtml(sight, side, mark) {
+  const { view, bottom, names } = sight;
+  const { leader, characters, stage, life, deck, trash, don } = view.players[side];
+  const slot = (area, card, words) => {
+    const key = card && cardKey(card.uid);
+    return `<div class="slot" style="grid-area:${area}">${card ? smallCard(card, view.cards[card.id], { zone: 'field', key, mark: mark(key) }) : empty(words)}</div>`;
+  };
+  const [top] = trash;
+  const shown = view.revealed.filter(card => card.owner === side).at(-1); // next to the deck
+  return `<section class="half ${side === bottom ? 'near' : 'far'} ${view.active === side ? 'turn' : ''}" aria-label="${names[side]}">
+    ${[0, 1, 2, 3, 4].map(i => slot(`c${i + 1}`, characters[i], 'Character')).join('')}${slot('leader', leader, 'Leader')}${slot('stage', stage, 'Stage')}
+    ${lifeHtml(sight, life)}${costArea(don, side, mark)}
+    <div class="pile dondeck"><div class="back don ${don.deck ? '' : 'none'}"><span><b>${don.deck}</b>DON!! deck</span></div></div>
+    <div class="pile deck"><div class="back ${deck ? '' : 'none'} ${deck > 0 && deck < 6 ? 'low' : ''}"><span><b>${deck}</b>Deck</span></div></div>
+    <button class="pile trash" data-do="trash${side}" aria-label="Trash of ${names[side]}, ${trash.length} cards: show them">
+      ${top ? smallCard(top, view.cards[top.id], { zone: 'pile' }) : empty('')}<b>Trash ${trash.length}</b></button>
+    <div class="free">${shown ? `${smallCard(shown, view.cards[shown.id], { zone: 'revealed' })}<b>Revealed</b>` : ''}</div>
+  </section>`;
+}
+
+const notesHtml = ({ notes }) => notes.map(words => `<span class="note" title="${esc(words)}">${esc(words)}</span>`).join('');
+
+/** A card in the hand of the other player, when a match is watched again. */
+const miniHtml = ({ uid, id }, { name, colors, hasPicture }) => `<button class="mini" tabindex="-1" data-uid="${uid}" data-key="" aria-label="${esc(name)}" style="--paint:${paintOf(colors)}">${hasPicture ? `<img src="${pictureOf(id)}" alt="" decoding="sync" draggable="false">` : esc(name)}</button>`;
+
+/** An edge of the table: a player with the backs of their hand. That is the other one, or both of them if their hands are on phones. */
+export function edgeHtml(sight, links, side = 1 - sight.view.player) {
+  const { view, bottom, screen } = sight;
+  const player = view.players[side];
+  return `<header class="edge ${screen === 'table' && side === bottom ? 'below' : ''}">${nameplate(sight, side)}<span class="backs">${player.hand.map(card => (card ? miniHtml(card, view.cards[card.id]) : '<i></i>')).join('')}</span>
+    <b class="amount">Hand ${player.hand.length}</b>${notesHtml(player)}<span class="links">${links}</span></header>`;
+}
+
+export function handHtml(sight, mark) {
+  const { view } = sight;
+  const player = view.players[view.player];
+  const { hand } = player;
+  const cards = hand.map(card => smallCard(card, view.cards[card.id], { zone: 'hand', key: cardKey(card.uid), mark: mark(cardKey(card.uid)) }));
+  return `<footer class="hand"><div class="who">${nameplate(sight, view.player)}<b class="amount">Hand ${hand.length}</b>${notesHtml(player)}</div>
+    <div class="fan ${hand.length > 9 ? 'crowded' : ''}" style="--step:${stepFor(hand.length, 77, 9.6)}rem">${cards.join('') || empty('No cards in hand')}</div></footer>`;
+}
