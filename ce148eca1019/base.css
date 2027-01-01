@@ -17,6 +17,7 @@
   --foe: #ff5542;
   --good: #1c7d43;
   --bad: #c22f22;
+  --key: #ec7217; /* as printed on the cards: [Blocker], [Rush] and the other keywords */
   --w: 8.4rem;
   --h: 11.8rem;
 }
@@ -159,7 +160,7 @@ i {
   white-space: nowrap;
 }
 .chip.key {
-  background: #22303a;
+  background: var(--key);
   color: #fff;
 }
 .chip.trigger {
@@ -292,8 +293,19 @@ i {
 .pictured .chip {
   box-shadow: 0 .1rem .3rem #0008;
 }
+.spot:not(.lying) .pictured .face:has(.counter) .chips {
+  padding-left: 1.7rem; /* next to the Counter */
+}
 .pictured .counter {
-  margin-top: auto; /* at the bottom, also without a name */
+  position: absolute;
+  top: 33%;
+  left: 0;
+  padding: .3rem .05rem;
+  border-radius: .4rem 0 0 .4rem; /* before it is turned */
+  font-size: 1.3rem;
+  line-height: 1.5rem;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg); /* from the bottom to the top, as it is printed */
 }
 .pictured .name {
   order: 1;
@@ -377,6 +389,11 @@ i {
 .can {
   box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .45rem var(--can), 0 0 1.4rem .3rem #ffc62999;
 }
+/* nothing would come of it now: a click asks first */
+.can.idle {
+  --can: #c0ae7c;
+  box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .45rem var(--can);
+}
 .canlittle {
   box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .28rem var(--can), 0 .3rem .7rem #0009;
 }
@@ -384,6 +401,13 @@ i {
   box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .45rem var(--foe), 0 0 1.4rem .3rem #ff5542aa;
 }
 .rested .target {
+  filter: none;
+}
+/* the question is about it */
+.subject {
+  box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .6rem #fff, 0 0 2.4rem 1rem #ffffffb0;
+}
+.rested .subject {
   filter: none;
 }
 .open,
@@ -422,31 +446,16 @@ i {
   display: inline-block;
   width: 2rem;
   height: 2rem;
-  line-height: 2rem;
-  text-align: center;
-  font-weight: 700;
-  font-size: 1.3rem;
-  margin-right: .5rem;
-  background: #fff;
-  color: var(--ink);
-}
-.sign2 {
-  background: var(--ink);
-  color: #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 .15rem #fff;
-}
-.drawn {
   padding: .25rem;
-}
-.sign1.drawn {
+  margin-right: .5rem;
+  border-radius: .3rem;
   background: #14171c;
   color: #fff;
-  border-radius: .3rem;
   box-shadow: 0 0 0 .15rem #fff;
 }
-.sign2.drawn {
+.sign2 {
   background: #1f66b0;
+  border-radius: 50%;
 }
 .drawn svg {
   display: block;
@@ -553,6 +562,9 @@ i {
   color: #fff;
   border-radius: .3rem;
   padding: 0 .35em;
+}
+.tag.key {
+  background: var(--key);
 }
 .tag.Trigger {
   background: #ffd84d;

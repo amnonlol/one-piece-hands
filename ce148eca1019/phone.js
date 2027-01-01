@@ -7,7 +7,7 @@ import { listenToHolding } from './hold.js';
 import { callComputer, isKey } from './link.js';
 import { recall, remember } from './memory.js';
 import { cardWidth, groupsOf, phoneHtml, RATIO } from './phone-html.js';
-import { namesOf, sightOf } from './sight.js';
+import { SEATS, sightOf } from './sight.js';
 
 const BUILD = import.meta.url.split('/').at(-2); // the published page has its files in a folder with this name, see publish-phone-page.js
 const TOO_SOON = 300; // a tap so soon after a new question was meant for the one before it
@@ -21,7 +21,7 @@ const [page, reading] = ['#hand', '#reading'].map($);
 /** The key is in the address after the code was scanned, and kept for the next time. */
 function readKey() {
   const [name, key] = location.hash.slice(1).split('.');
-  const seat = namesOf(true).findIndex(each => each.toLowerCase() === name);
+  const seat = SEATS.findIndex(each => each.toLowerCase() === name);
   if (seat >= 0 && isKey(key)) {
     remember('hand', { seat, key });
     return { seat, key };

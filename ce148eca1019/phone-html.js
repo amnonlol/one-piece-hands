@@ -2,7 +2,7 @@
 
 import { smallCard } from './cards.js';
 import { battleHtml, buttonHtml, resultWords } from './screen.js';
-import { esc, namesOf } from './sight.js';
+import { esc, SEATS } from './sight.js';
 import { cardKey, signHtml } from './table.js';
 import { waitingHint } from './words.js';
 
@@ -33,9 +33,9 @@ function wordsFor({ sight, question, ui, state, hasKey }) {
 
 function headHtml(seat, sight, state, hasKey) {
   if (!hasKey) return '<header><b class="who">One Piece hands</b></header>';
-  const name = `<b class="who">${signHtml(true, seat)}${namesOf(true)[seat]}</b>`;
+  const name = `<b class="who">${signHtml(seat)}${SEATS[seat]}</b>`;
   const { turn, active, players } = sight?.view ?? {};
-  const facts = turn ? `<span>Turn ${turn}: ${active === seat ? 'yours' : namesOf(true)[active]}</span><span class="dons"><b>${players[seat].don.active}</b> DON!!</span>` : '';
+  const facts = turn ? `<span>Turn ${turn}: ${active === seat ? 'yours' : SEATS[active]}</span><span class="dons"><b>${players[seat].don.active}</b> DON!!</span>` : '';
   return `<header>${name}${facts}<i class="light ${state === 'open' ? 'on' : ''}" title="${state === 'open' ? 'Connected' : 'Not connected'}"></i></header>`;
 }
 
@@ -74,9 +74,10 @@ export function phoneHtml({ seat, sight, question, ui, state, hasKey = true }) {
   const cards = sight ? groupsOf(sight, question, ui) : [];
   const isEmpty = sight && !tiles && !cards.some(group => group.cards.length);
   const isAsking = state === 'open' && question && !ui.sure;
+  const isCountering = sight?.prompt?.question === 'counter'; // then only the Counters matter, see phone.css
   return `${headHtml(seat, sight, state, hasKey)}
     <section class="ask ${kind}" role="status"><div><b>${esc(title)}</b>${hint ? `<p>${hint}</p>` : ''}</div>${sight && isAsking ? battleHtml(sight) : ''}</section>
-    <div class="cards">${tiles ? `<div class="tiles">${tiles.map(tileHtml).join('')}</div>` : ''}${cards.map(({ title: words, cards: some }) => groupHtml(words, some, sight, question)).join('')}
+    <div class="cards ${isCountering ? 'countering' : ''}">${tiles ? `<div class="tiles">${tiles.map(tileHtml).join('')}</div>` : ''}${cards.map(({ title: words, cards: some }) => groupHtml(words, some, sight, question)).join('')}
       ${isEmpty ? '<p class="empty">No cards in hand</p>' : ''}</div>
     <footer>${isAsking ? receiversHtml(question.receivers) : ''}<div class="buttons">${[...toggle, ...buttons.filter(({ off }) => !off)].map(buttonHtml).join('')}</div></footer>`;
 }

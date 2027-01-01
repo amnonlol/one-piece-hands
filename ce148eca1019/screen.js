@@ -1,7 +1,7 @@
 // Puts the screen together: the table with the band in the middle, the tray, the menu next to a card, and what happened.
 
 import { bigCard, smallCard, textHtml } from './cards.js';
-import { esc, namesOf, plural, withNames } from './sight.js';
+import { esc, plural, withNames } from './sight.js';
 import { cardKey, edgeHtml, halfHtml, handHtml } from './table.js';
 import { fightOf, waitingHint } from './words.js';
 
@@ -40,10 +40,10 @@ export function tableHtml(sight, question, ui) {
 
 // ---- The band in the middle: whose turn, the battle, the question and its buttons ----
 
-export function turnHtml({ view, bottom, solo, seats, names, isSideways }) {
+export function turnHtml({ view, bottom, solo, names, isSideways }) {
   if (!view.turn) return '<div class="turnbox"><b>Start</b></div>';
   const isNear = view.active === bottom;
-  return `<div class="turnbox"><b>Turn ${view.turn}</b><span>${(isSideways ? '◀▶' : '▼▲')[isNear ? 0 : 1]} ${isNear && !solo && !seats ? 'Your' : `${names[view.active]}'s`} turn</span></div>`;
+  return `<div class="turnbox"><b>Turn ${view.turn}</b><span>${(isSideways ? '◀▶' : '▼▲')[isNear ? 0 : 1]} ${isNear && !solo ? 'Your' : `${names[view.active]}'s`} turn</span></div>`;
 }
 
 export function battleHtml(sight) {
@@ -128,8 +128,8 @@ export function lastPlayed(lines, player) {
   const about = new RegExp(`^Player ${player + 1} (?:plays|uses|trashes) .*?${CARD_IN_LINE.source}`);
   return lines.map(line => line.match(about)?.[1]).findLast(Boolean);
 }
-/** Names of cards can be pointed at. Their numbers only make the line longer. */
-export function lineHtml(line, cards, names = namesOf(false)) {
+/** Names of cards can be pointed at. Their numbers only make the line longer. @param names what the players are called */
+export function lineHtml(line, cards, names) {
   let html = esc(withNames(line, names));
   for (const [, id] of line.matchAll(CARD_IN_LINE)) if (cards[id]) html = html.replaceAll(`${esc(cards[id].name)} (${id})`, `<span class="named" data-id="${id}">${esc(cards[id].name)}</span>`);
   return html.replace(/ \([A-Z]+\d*-\d{3}\)/g, '');
@@ -143,7 +143,7 @@ const backWords = ({ back, isShuffled }) => `Taken back: ${plural(back, 'decisio
  * @param seen how many lines there were when the player decided something last; those after it are marked
  * @param names what the players are called
  */
-export function logHtml(history, cards, seen, names = namesOf(false)) {
+export function logHtml(history, cards, seen, names) {
   let count = 0; // of the lines that were not taken back
   const stepHtml = step => {
     if (step.back) return `<p>${backWords(step)}</p>`;

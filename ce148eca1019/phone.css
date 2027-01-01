@@ -157,6 +157,13 @@ header {
 .card {
   touch-action: manipulation;
 }
+/* while a Counter is asked for, nothing else lies on the cards */
+.countering .top {
+  display: none;
+}
+.countering .counter {
+  font-size: 1.5rem;
+}
 .waiting .cards,
 .waiting footer {
   opacity: .6;

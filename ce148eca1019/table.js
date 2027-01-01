@@ -3,19 +3,21 @@
 // then: so an active card lies on its side on the screen, and a rested one stands.
 
 import { paintOf, pictureOf, smallCard } from './cards.js';
-import { esc, namesOf } from './sight.js';
+import { esc, SEATS } from './sight.js';
 
 export const cardKey = uid => `card${uid}`;
 export const donKey = (kind, side) => `${kind}${side}`; // the active or the rested DON!! cards of a player
 
-const seatOf = ({ view, solo, seats }, side) => seats?.[side] ?? (solo ? (side === view.player ? 'decides now' : 'waits') : side === view.player ? 'You' : 'Computer');
 const SIGNS = [
   '<svg viewBox="0 0 24 24"><path d="M12 2.5a8.5 8.5 0 0 0-8.5 8.5c0 2.9 1.3 4.7 3 5.8V20a1.5 1.5 0 0 0 1.5 1.5h8A1.5 1.5 0 0 0 17.5 20v-3.2c1.7-1.1 3-2.9 3-5.8A8.5 8.5 0 0 0 12 2.5zM8.5 9a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zm7 0a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM12 13.5l1.3 2.6h-2.6z" fill="currentColor" fill-rule="evenodd"/></svg>',
   '<svg viewBox="0 0 24 24"><path d="M12 8v13M7.5 11.5h9M4 13.5a8 7.5 0 0 0 16 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="5" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
 ];
-/** A square or a round sign: always the same for a player, also when the table turns. */
-export const signHtml = (phones, side) => `<i class="sign${side + 1} ${phones ? 'drawn' : ''}">${phones ? SIGNS[side] : side + 1}</i>`;
-const nameplate = (sight, side) => `<b class="plate">${signHtml(sight.phones, side)}${namesOf(sight.phones)[side]} <small>${seatOf(sight, side)}</small></b>`;
+/** The sign of the Pirate or the Marine: a skull or an anchor, always the same for a player, also when the table turns. */
+export const signHtml = side => `<i class="sign${side + 1} drawn">${SIGNS[side]}</i>`;
+/** Against the computer the names are enough. */
+export const plateHtml = ({ names }, side, words = '') => `<b class="plate">${names === SEATS ? signHtml(side) : ''}${names[side]}${words && ` <small>${words}</small>`}</b>`;
+/** If one person plays both sides at one screen, it says who of them decides. */
+const nameplate = (sight, side) => plateHtml(sight, side, sight.solo && sight.screen !== 'table' ? (side === sight.view.player ? 'decides now' : 'waits') : '');
 const empty = words => `<span class="void">${words}</span>`;
 /** The distance between cards that lie in a row or a pile, so that they fit: as far apart as possible, up to `most`. */
 const stepFor = (cards, room, most) => Math.min(most, room / Math.max(1, cards - 1)).toFixed(2);

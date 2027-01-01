@@ -27,10 +27,13 @@ const OTHER_TAGS = ['Once Per Turn', 'Your Turn', "Opponent's Turn", "End of You
 const TAGS = new Set([...KEYWORDS, ...MOMENTS, ...OTHER_TAGS]);
 export const isTag = words => TAGS.has(words) || /^DON!! x\d+$/.test(words); // other words in square brackets are names of cards
 
+/** The class of a keyword: on the cards these are orange. */
+const keyClass = tag => (KEYWORDS.includes(tag) ? 'key' : '');
+
 /** A text as on the card: [tags] as labels, {types} bold, and its own line breaks. */
 export const textHtml = text =>
   esc(text)
-    .replace(/\[([^\]]+)\]/g, (whole, words) => (isTag(words) ? `<b class="tag ${words}">${words}</b>` : `<b>${whole}</b>`))
+    .replace(/\[([^\]]+)\]/g, (whole, words) => (isTag(words) ? `<b class="${['tag', keyClass(words), words].filter(Boolean).join(' ')}">${words}</b>` : `<b>${whole}</b>`))
     .replace(/\{([^}]+)\}/g, '<b>$1</b>')
     .replace(/\n/g, '<br>');
 
@@ -44,7 +47,7 @@ export function printedTags({ abilities, counter }) {
 const chip = (words, kind = '') => `<i class="chip ${kind}">${words}</i>`;
 /** What matters about a card on the field now, and elsewhere what is printed on it. */
 function chipsFor(card, record, isInPlay) {
-  if (!isInPlay) return printedTags(record).map(tag => chip(SHORT[tag] ?? tag, tag === 'Trigger' ? 'trigger' : ''));
+  if (!isInPlay) return printedTags(record).map(tag => chip(SHORT[tag] ?? tag, tag === 'Trigger' ? 'trigger' : keyClass(tag)));
   const more = card.notes.filter(note => !/^(gains|gets|has a base power)/.test(note)); // keywords and numbers can be seen already
   const cannotAttack = more.some(note => /^cannot attack(?! certain)/.test(note));
   return [
@@ -68,6 +71,8 @@ function costHtml(card, { category, cost }) {
   const mark = now === cost ? '' : card.rested === undefined ? compare(now, cost) : 'changed';
   return `<i class="cost ${mark}">${now}</i>`;
 }
+/** Only the number: on a picture it lies where the Counter is printed. */
+const counterHtml = ({ counter }) => `<b class="counter">+${counter}</b>`;
 const powerHtml = (card, record) => (hasPower(record) ? `<b class="power ${compare(card.power, record.power)}">${card.power}</b>` : `<b class="power word">${record.category}</b>`);
 
 function givenDon({ don }) {
@@ -90,7 +95,7 @@ function givenDon({ don }) {
 export function smallCard(card, record, { zone, key, isLying = card.rested, mark: { marks = '', number, doing = [], tab } = {} }) {
   const { category, colors, name, hasPicture } = record;
   const isBare = hasPicture && zone === 'hand';
-  const counter = zone !== 'field' && zone !== 'pile' && card.counter ? `<span class="counter">Counter <b>+${card.counter}</b></span>` : '';
+  const counter = zone !== 'field' && zone !== 'pile' && card.counter ? counterHtml(card) : '';
   const said = [name, category, card.rested && 'rested', hasPower(record) && `${card.power} power`].filter(Boolean).join(', ');
   const element = zone === 'pile' ? 'span' : 'button';
   const foot = hasPicture ? '' : `<span class="foot">${colorWords(colors)}${card.rested ? '<i class="resting">Rested</i>' : ''}</span>`; // a picture shows both itself
@@ -121,7 +126,7 @@ export function deckCard(record, act = '', { badge = '', copies = 0 } = {}) {
         <span class="top">${costHtml(record, record)}${powerHtml(record, record)}</span>
         <span class="name">${nameHtml(name)}</span>
         <span class="chips">${chipsFor(record, record, false).join('')}${isPlayable ? '' : chip('Not yet', 'bad')}</span>
-        ${counter ? `<span class="counter">Counter <b>+${counter}</b></span>` : ''}
+        ${counter ? counterHtml(record) : ''}
       </span>${hasPicture ? '' : `<span class="foot">${colorWords(colors)}</span>`}
     </button>${badge ? `<i class="badge">${esc(badge)}</i>` : ''}<b class="copies" data-of="${id}" ${copies ? '' : 'hidden'}>${copies}</b></span>`;
 }
