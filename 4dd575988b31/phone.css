@@ -1,0 +1,329 @@
+/* The page on a phone. The cards come from base.css, where 1rem depends on the width of a card: phone.js makes them as large as fits. So
+   everything else is in pixels here, also where base.css has it in rem for the table. */
+html {
+  height: 100%;
+  background: var(--sea);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  color: #eef3f4;
+  font: 16px/1.3 Bahnschrift, "Segoe UI", system-ui, -apple-system, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#hand {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: radial-gradient(120% 90% at 50% 50%, #1d4a5a, #0e2530 75%);
+}
+
+/* who, whose turn, and whether there is a line */
+header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+.who {
+  display: flex;
+  align-items: center;
+  font-size: 20px;
+}
+.dons {
+  margin-left: auto;
+  color: #ffe08a;
+}
+.light {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--foe);
+}
+.who:nth-last-child(2) {
+  margin-right: auto;
+}
+.light.on {
+  background: #4fd07f;
+}
+.drawn {
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  padding: 4px;
+}
+.sign1.drawn,
+.sign2.drawn {
+  box-shadow: 0 0 0 2px #fff;
+}
+.sign1.drawn {
+  border-radius: 5px;
+}
+
+/* what is asked */
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 8px;
+  padding: 10px 14px;
+  max-height: 34%;
+  overflow: auto;
+  flex: none;
+  border-radius: 12px;
+  background: #0b1b22;
+  box-shadow: 0 0 0 1px #ffffff30;
+}
+.ask > div:first-child {
+  flex: 1 1 84px; /* on a small phone the battle goes below the words */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ask b:first-child {
+  font-size: 18px;
+  line-height: 1.2;
+}
+.ask p {
+  margin-top: 3px;
+  font-size: 15px;
+}
+.ask p b:first-child {
+  font-size: inherit;
+}
+.ask.yours {
+  background: var(--sand);
+  color: var(--ink);
+}
+.ask.there {
+  background: #14506a;
+}
+.ask.won {
+  background: linear-gradient(90deg, #a97c12, #5c420a);
+}
+.ask.lost,
+.ask.trouble {
+  background: linear-gradient(90deg, #7c2019, #35100d);
+}
+.battle {
+  column-gap: 7px;
+  padding: 4px 9px;
+  border-radius: 9px;
+}
+.battle small,
+.battle em {
+  max-width: 84px;
+  font-size: 13px;
+}
+.battle em {
+  max-width: none;
+}
+.battle b,
+.battle i {
+  font-size: 19px;
+}
+
+/* the cards */
+.cards {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.group h2 {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.fan {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.group h2 + .fan {
+  margin-top: 10px;
+}
+.card {
+  touch-action: manipulation;
+}
+.waiting .cards,
+.waiting footer {
+  opacity: .6;
+}
+.empty {
+  margin: auto;
+  opacity: .8;
+}
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.tile {
+  border-radius: 10px;
+  box-shadow: 0 0 0 3px var(--can);
+}
+.tile.words {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 16px;
+}
+.tile.words > b:first-child:not(.tag) {
+  font-size: 17px;
+}
+.tile.digit {
+  min-width: 60px;
+  height: 64px;
+  font-size: 28px;
+}
+.ask .tag,
+.tile .tag,
+footer .tag {
+  font-size: .92em;
+  border-radius: 4px;
+}
+
+/* the buttons, where a thumb is */
+footer {
+  flex: none;
+  padding: 0 12px 10px;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.buttons button {
+  flex: 1 1 40%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  text-align: center;
+  background: #fff;
+  color: var(--ink);
+  font-size: 17px;
+}
+.buttons .long {
+  flex-basis: 100%;
+  text-align: left;
+}
+.buttons small {
+  display: block;
+  font-size: 15px;
+  color: var(--dim);
+}
+.buttons .first {
+  background: #1c6c8e;
+  color: #fff;
+  box-shadow: 0 0 0 1px #ffffff50;
+}
+.buttons .first small {
+  color: #cfe6ee;
+}
+.buttons .first .careful {
+  color: #ffb9ae;
+}
+.buttons button:disabled {
+  background: #ffffff40;
+  color: #fff;
+}
+button:active {
+  filter: brightness(1.15);
+}
+.receivers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  overflow: auto;
+  white-space: nowrap;
+}
+.receivers button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px #ffffff80;
+}
+.receivers .now {
+  background: var(--pick);
+  color: #00232f;
+  box-shadow: none;
+}
+
+/* a phone on its side: the cards get the whole height, beside everything else */
+@media (orientation: landscape) and (max-height: 500px) {
+  #hand {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(230px, 36%) minmax(0, 1fr);
+  }
+  header {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .ask {
+    align-self: start;
+    max-height: 100%;
+  }
+  .cards {
+    grid-area: 1 / 2 / -1;
+  }
+  footer {
+    padding: 8px 8px 10px;
+  }
+  .buttons button {
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+}
+
+/* one card, to read it */
+#reading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
+  background: var(--sea);
+}
+#reading[hidden] {
+  display: none;
+}
+#reading .panel {
+  flex: 1;
+  min-height: 0;
+}
+#reading .art > .whole {
+  width: min(100cqw, (100cqh - 210px) * 600 / 838);
+}
+#reading .large {
+  display: none;
+}
+#reading > p {
+  text-align: center;
+  opacity: .8;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #reading .art {
+    flex-direction: row;
+  }
+  #reading .art > .whole {
+    width: min(50cqw, 100cqh * 600 / 838);
+  }
+  #reading .art > .face {
+    flex: 1;
+    min-width: 0;
+  }
+}

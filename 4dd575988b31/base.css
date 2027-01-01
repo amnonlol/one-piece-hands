@@ -1,0 +1,669 @@
+/* What the table and the page on the phones have in common: the colours, the cards and the texts on them. 1rem is 1/8.4 of the width of a card. */
+:root {
+  --Red: #c4352b;
+  --Green: #23814c;
+  --Blue: #1f66b0;
+  --Purple: #7a45ac;
+  --Black: #2c2f36;
+  --Yellow: #e8b71f;
+  --sea: #0e2530;
+  --line: #ffffff2e;
+  --paper: #fbf7ec;
+  --ink: #1b2026;
+  --dim: #5c6570;
+  --sand: #f0e4c9;
+  --can: #ffc629;
+  --pick: #35d0ff;
+  --foe: #ff5542;
+  --good: #1c7d43;
+  --bad: #c22f22;
+  --w: 8.4rem;
+  --h: 11.8rem;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+button {
+  touch-action: manipulation; /* two quick clicks don't make the page larger */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: inherit;
+  cursor: pointer;
+}
+i {
+  font-style: normal;
+}
+:focus-visible {
+  outline: .3rem solid #fff;
+  outline-offset: .2rem;
+}
+/* a card */
+.spot {
+  position: relative;
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  flex: none;
+}
+.card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: .7rem;
+  padding: .3rem .3rem 0;
+  background: var(--paint);
+  color: var(--ink);
+  box-shadow: 0 0 0 .1rem #ffffffb0, 0 .3rem .7rem #0009;
+  text-align: left;
+}
+.face {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(var(--paper) 45%, transparent), var(--tint), var(--paper);
+  border-radius: .4rem .4rem 0 0;
+  padding: .25rem .35rem .2rem;
+  overflow: hidden;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .3rem;
+  height: 2rem;
+}
+.cost {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font: 700 1.4rem/2rem Bahnschrift, sans-serif;
+  text-align: center;
+  flex: none;
+}
+.cost.changed {
+  background: #a34a06;
+  box-shadow: 0 0 0 .15rem #ffd9b8;
+}
+.cost.up {
+  background: var(--bad);
+}
+.cost.down {
+  background: var(--good);
+}
+.power {
+  margin-left: auto;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.power.up {
+  color: var(--good);
+}
+.power.up::before {
+  content: '▲';
+  font-size: 1.1rem;
+}
+.power.down {
+  color: var(--bad);
+}
+.power.down::before {
+  content: '▼';
+  font-size: 1.1rem;
+}
+.power.word {
+  font-size: 1.3rem;
+}
+.name {
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.3rem;
+  max-height: 3.9rem;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  margin-top: .2rem;
+  font-stretch: 82%;
+  overflow-wrap: break-word;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem;
+  margin-top: .2rem;
+  flex: 1;
+  align-content: flex-start;
+  overflow: hidden;
+}
+.chip {
+  font-size: 1.1rem;
+  line-height: 1.4rem;
+  padding: 0 .4rem;
+  border-radius: .3rem;
+  background: #dfe3e4;
+  color: #333b42;
+  font-stretch: 80%;
+  white-space: nowrap;
+}
+.chip.key {
+  background: #22303a;
+  color: #fff;
+}
+.chip.trigger {
+  background: #ffe27a;
+}
+.chip.bad {
+  background: var(--bad);
+  color: #fff;
+}
+.chip.new {
+  background: #cfeed9;
+}
+.chip.used {
+  text-decoration: line-through;
+}
+.counter {
+  font-size: 1.1rem;
+  background: #22303a;
+  color: #fff;
+  border-radius: .3rem;
+  padding: .05rem .3rem;
+  white-space: nowrap;
+  font-stretch: 78%;
+  text-align: center;
+}
+.doing {
+  display: flex;
+  gap: .2rem;
+}
+.doing i {
+  flex: 1;
+  font-size: 1.1rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+  font-stretch: 80%;
+  text-align: center;
+  background: var(--can);
+  border-radius: .3rem;
+}
+.foot {
+  margin: 0 -.3rem;
+  border-radius: 0 0 .7rem .7rem;
+  overflow: hidden;
+  flex: none;
+  height: 1.6rem;
+  display: flex;
+  align-items: center;
+  color: #fff;
+  font-size: 1.1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  font-stretch: 85%;
+}
+.foot i {
+  flex: 1;
+  text-align: center;
+}
+.Red {
+  background: var(--Red);
+}
+.Green {
+  background: var(--Green);
+}
+.Blue {
+  background: var(--Blue);
+}
+.Purple {
+  background: var(--Purple);
+}
+.Black {
+  background: var(--Black);
+}
+.foot .Yellow {
+  background: var(--Yellow);
+  color: #2b2200;
+}
+.foot .lying {
+  background: #0b0d10;
+  color: #fff;
+}
+
+/* a card with its picture: what matters now lies on it, where it is printed too. The card cuts off what is too much of it: a picture with a
+   border-radius or object-fit of its own gets jagged lines in Chrome when it is made so small. */
+.picture {
+  display: block;
+  aspect-ratio: 600 / 838; /* so that nothing moves when it arrives */
+}
+.pictured {
+  overflow: hidden;
+  padding: 0;
+  background: var(--ink);
+}
+.pictured > .picture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--h);
+  pointer-events: none;
+}
+.pictured > .face {
+  position: relative;
+  background: none;
+  padding: .2rem .2rem .3rem;
+  border-radius: .7rem;
+}
+.pictured .cost {
+  box-shadow: 0 0 0 .1rem #fff;
+}
+.pictured .cost.changed {
+  box-shadow: 0 0 0 .15rem #ffd9b8;
+}
+.pictured .power {
+  padding: 0 .4rem;
+  border-radius: .4rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 .1rem .3rem #000a;
+}
+.pictured .power.up {
+  color: var(--good);
+}
+.pictured .power.down {
+  color: var(--bad);
+}
+.pictured .chips {
+  align-content: flex-end;
+  margin-bottom: .2rem;
+}
+.pictured .chip {
+  box-shadow: 0 .1rem .3rem #0008;
+}
+.pictured .counter {
+  margin-top: auto; /* at the bottom, also without a name */
+}
+.pictured .name {
+  order: 1;
+  margin: .2rem 0 0;
+  padding: .1rem .3rem;
+  max-height: 2.6rem;
+  border-radius: .3rem;
+  font-size: 1.1rem;
+  line-height: 1.2rem;
+  -webkit-line-clamp: 2;
+  text-align: center;
+  background: #10181ce0;
+  color: #fff;
+}
+
+/* rested: the card lies on its side, its words stay upright */
+.spot.rested {
+  width: var(--h);
+  height: var(--w);
+}
+.rested .card {
+  filter: brightness(.78) saturate(.75);
+}
+.rested .pictured > .picture {
+  top: calc((var(--w) - var(--h)) / 2);
+  left: calc((var(--h) - var(--w)) / 2);
+  width: var(--w);
+  transform: rotate(90deg);
+}
+
+/* given DON!!: tucked under the card, sticking out */
+.given i {
+  position: absolute;
+  left: calc(100% - .8rem);
+  top: calc(1.4rem + var(--i) * 1.75rem);
+  width: 3.2rem;
+  height: 2.1rem;
+  padding-left: .95rem;
+  font-size: 1.1rem;
+  line-height: 1.9rem;
+  font-stretch: 75%;
+  font-weight: 700;
+}
+.given i,
+.don:not(.back) {
+  background: #fff4cf;
+  color: #3a2a00;
+  border-radius: .3rem;
+  box-shadow: 0 0 0 .1rem #8a6a12, 0 .1rem .3rem #0008;
+}
+.given b {
+  position: absolute;
+  z-index: 2;
+  left: calc(100% + .1rem);
+  top: calc(1.6rem + min(var(--n), 5) * 1.75rem);
+  color: #ffe08a;
+  font-size: 1.5rem;
+}
+.given b::before {
+  content: '×';
+}
+.rested .given i {
+  left: calc(.6rem + var(--i) * 2.7rem);
+  top: calc(100% - .7rem);
+  width: 2.6rem;
+  height: 2.3rem;
+  padding: .75rem 0 0;
+  line-height: 1.5rem;
+  text-align: center;
+}
+.rested .given b {
+  left: calc(.8rem + min(var(--n), 5) * 2.7rem);
+  top: calc(100% + .1rem);
+  line-height: 1.5rem;
+}
+
+/* what can be clicked, what is picked */
+
+/* the dark gap keeps the edge apart from the colour of the card: gold next to Yellow, red next to Red */
+.can {
+  box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .45rem var(--can), 0 0 1.4rem .3rem #ffc62999;
+}
+.canlittle {
+  box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .28rem var(--can), 0 .3rem .7rem #0009;
+}
+.target {
+  box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .45rem var(--foe), 0 0 1.4rem .3rem #ff5542aa;
+}
+.rested .target {
+  filter: none;
+}
+.open,
+.picked {
+  box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .55rem var(--pick), 0 0 1.6rem .5rem #35d0ff99 !important;
+}
+.fighting {
+  box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .5rem var(--foe), 0 0 1.6rem .4rem #ff5542aa;
+}
+.can.fighting {
+  box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .45rem var(--can), 0 0 1.6rem .6rem #ff5542cc;
+}
+.rested .fighting {
+  filter: brightness(.92);
+}
+.number {
+  position: absolute;
+  z-index: 3;
+  top: -.8rem;
+  left: -.8rem;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  padding: 0 .5rem;
+  border-radius: 1.2rem;
+  background: var(--pick);
+  color: #00232f;
+  font-size: 1.5rem;
+  line-height: 2.4rem;
+  text-align: center;
+  box-shadow: 0 0 0 .2rem #00232f;
+}
+
+/* the players, and who fights whom */
+.sign1,
+.sign2 {
+  display: inline-block;
+  width: 2rem;
+  height: 2rem;
+  line-height: 2rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.3rem;
+  margin-right: .5rem;
+  background: #fff;
+  color: var(--ink);
+}
+.sign2 {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 .15rem #fff;
+}
+.drawn {
+  padding: .25rem;
+}
+.sign1.drawn {
+  background: #14171c;
+  color: #fff;
+  border-radius: .3rem;
+  box-shadow: 0 0 0 .15rem #fff;
+}
+.sign2.drawn {
+  background: #1f66b0;
+}
+.drawn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.battle {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  column-gap: .8rem;
+  align-items: center;
+  text-align: center;
+  background: #2a1512;
+  color: #fff;
+  border-radius: .7rem;
+  padding: .3rem .9rem;
+}
+.battle small {
+  display: block;
+  font-size: 1.1rem;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-stretch: 85%;
+}
+.battle b {
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+.battle i {
+  color: var(--foe);
+  font-size: 1.6rem;
+}
+.battle em {
+  grid-column: 1 / -1;
+  font-style: normal;
+  font-size: 1.15rem;
+  line-height: 1.1;
+}
+.battle.bad em {
+  color: #ffb0a5;
+}
+.battle.good em {
+  color: #9be3b4;
+}
+
+/* a card with its whole text, and other texts */
+.careful {
+  color: #a3190f;
+}
+.card.big {
+  font-size: 1.15rem;
+}
+.big .face {
+  display: block;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #0005 transparent;
+}
+.big .picture {
+  float: left;
+  width: min(6.8rem, 28%);
+  margin: .4rem .8rem .3rem 0;
+}
+.id {
+  white-space: nowrap;
+}
+.big .top {
+  height: auto;
+  min-height: 2.2rem;
+}
+.big .name {
+  flex: 1;
+  font-size: 1.4rem;
+  line-height: 1.4rem;
+  margin: 0;
+  max-height: 4.2rem;
+}
+.big .line {
+  font-size: 1.15rem;
+  margin-top: .2rem;
+}
+.types {
+  color: var(--dim);
+}
+.big .line,
+.big .text,
+.big .text > span {
+  display: block;
+}
+.big .text {
+  padding-top: .5rem;
+  line-height: 1.25;
+}
+.big .text > span {
+  margin-top: .5rem;
+}
+.tag {
+  font-weight: 700;
+  font-size: max(1.1rem, .92em);
+  background: #22303a;
+  color: #fff;
+  border-radius: .3rem;
+  padding: 0 .35em;
+}
+.tag.Trigger {
+  background: #ffd84d;
+  color: #2b2200;
+}
+.tag.Counter {
+  background: var(--bad);
+}
+.tile {
+  border-radius: .8rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 .25rem var(--can);
+}
+.tile.words {
+  width: 34rem;
+  padding: 1.2rem 1.4rem;
+  font-size: 1.35rem;
+  line-height: 1.4;
+}
+.tile.words > b:first-child:not(.tag) {
+  display: block;
+  font-size: 1.5rem;
+}
+.tile.digit {
+  min-width: 5.4rem;
+  height: 6rem;
+  font-size: 2.6rem;
+  font-weight: 700;
+  text-align: center;
+}
+.panel {
+  position: relative;
+  height: 100%;
+  font-size: 1.3rem !important;
+  padding: .5rem .5rem 0;
+}
+.panel .face {
+  padding: .8rem 1rem;
+}
+
+/* with a picture: that as large as fits, and at least 10rem for the words below it */
+.panel.art {
+  container-type: size;
+  gap: .5rem;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.art > .whole {
+  float: none;
+  flex: none;
+  align-self: center;
+  width: min(100cqw, (100cqh - 10.5rem) * 600 / 838);
+  margin: 0;
+  border-radius: 1.2rem;
+}
+.art > .face {
+  padding: .6rem .8rem;
+  border-radius: .7rem;
+  background: var(--paper);
+}
+.art .state {
+  margin-top: .3rem;
+  padding-top: 0;
+  border: 0;
+}
+.panel > .large {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: calc(100% + 1.4rem);
+  width: 44rem;
+  border-radius: 2rem;
+  box-shadow: 0 0 0 .2rem #fff, 0 1rem 4rem 1rem #000c;
+  pointer-events: none;
+}
+.art > .whole:hover ~ .large {
+  display: block;
+}
+.panel .name {
+  font-size: 1.8rem;
+  line-height: 1.9rem;
+  max-height: 5.7rem;
+}
+.panel .power {
+  font-size: 2.2rem;
+}
+.panel .line {
+  font-size: 1.25rem;
+}
+.panel .foot {
+  height: 2rem;
+}
+.panel .asked {
+  background: #fff0b8;
+  box-shadow: 0 0 0 .4rem #fff0b8;
+  border-radius: .2rem;
+}
+.panel .spent {
+  color: #69727b;
+}
+.spent > b:last-child {
+  color: var(--bad);
+}
+.state {
+  display: flow-root;
+  margin-top: .8rem;
+  padding: .6rem 0 0 1.5rem;
+  border-top: .1rem solid #0002;
+  font-size: 1.2rem;
+}
+.state li::marker {
+  color: #14506a;
+}
