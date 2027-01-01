@@ -84,17 +84,18 @@ function givenDon({ don }) {
  * @param record what is printed on the card
  * @param zone where it lies: "field", "hand", "pile" for the top of the trash, and so on
  * @param key what a click on it is called (see ask.js); a card without one can only be read
+ * @param isLying it is drawn on its side. Its words stay upright
  * @param mark { marks, number, doing, tab } from the question
  */
-export function smallCard(card, record, { zone, key, mark: { marks = '', number, doing = [], tab } = {} }) {
+export function smallCard(card, record, { zone, key, isLying = card.rested, mark: { marks = '', number, doing = [], tab } = {} }) {
   const { category, colors, name, hasPicture } = record;
   const isBare = hasPicture && zone === 'hand';
   const counter = zone !== 'field' && zone !== 'pile' && card.counter ? `<span class="counter">Counter <b>+${card.counter}</b></span>` : '';
   const said = [name, category, card.rested && 'rested', hasPower(record) && `${card.power} power`].filter(Boolean).join(', ');
   const element = zone === 'pile' ? 'span' : 'button';
-  const foot = hasPicture ? '' : `<span class="foot">${colorWords(colors)}${card.rested ? '<i class="lying">Rested</i>' : ''}</span>`; // a picture shows both itself
+  const foot = hasPicture ? '' : `<span class="foot">${colorWords(colors)}${card.rested ? '<i class="resting">Rested</i>' : ''}</span>`; // a picture shows both itself
   const attributes = zone === 'pile' ? '' : `data-uid="${card.uid}" data-key="${key ?? ''}" tabindex="${tab ? 0 : -1}" aria-label="${esc(said)}"`;
-  return `<span class="spot ${card.rested ? 'rested' : ''}">${givenDon(card)}
+  return `<span class="spot ${card.rested ? 'rested' : ''} ${isLying ? 'lying' : ''}">${givenDon(card)}
     <${element} class="card ${hasPicture ? 'pictured' : ''} ${marks}" ${attributes} style="${colorStyle(colors)}">
       ${pictureHtml(card.id, record)}<span class="face">
         <span class="top">${costHtml(card, record)}${isBare && !hasPower(record) ? '' : powerHtml(card, record)}</span>

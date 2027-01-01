@@ -22,17 +22,17 @@ export function buttonHtml({ words, small, first, long, off, pick, do: what }) {
  * phones, `phones` says for each player whether theirs is there, `hasOldPage` whether one shows an old page, and `codes` is what they scan, if that is open
  */
 export function tableHtml(sight, question, ui) {
-  const { view, bottom } = sight;
+  const { view, bottom, isSideways } = sight;
   const isShared = sight.screen === 'table';
   const mark = key => question?.mark(key) ?? {};
-  const usual = () => [['undo', 'Undo'], ['keys', 'Keys'], ['pace', ui.isFast ? 'Computer: fast' : 'Computer: calm'], ['codes', ui.hasOldPage ? 'Phones: old page' : 'Phones'], ...(view.result ? [] : [['giveUp', 'Give up']])].filter(([what]) => (what !== 'pace' || !sight.solo) && (what !== 'codes' || isShared));
-  const links = ui.replay?.links ?? usual();
+  const usual = () => [['undo', 'Undo'], ['keys', 'Keys'], ['pace', ui.isFast ? 'Computer: fast' : 'Computer: calm'], ['layout', isSideways ? 'Table: sideways' : 'Table: turning'], ['codes', ui.hasOldPage ? 'Phones: old page' : 'Phones'], ...(view.result ? [] : [['giveUp', 'Give up']])].filter(([what]) => (what !== 'pace' || !sight.solo) && (!['layout', 'codes'].includes(what) || isShared));
+  const links = (ui.replay?.links ?? usual()).map(([what, words]) => `<button data-do="${what}" ${what === 'undo' && !ui.canUndo ? 'disabled' : ''}>${words}</button>`).join('');
+  const band = ui.replay?.band ?? bandHtml(sight, question, ui);
+  const halves = isSideways
+    ? [edgeHtml(sight, '', 0), `<nav class="links">${links}</nav>`, edgeHtml(sight, '', 1), halfHtml(sight, 0, mark), halfHtml(sight, 1, mark), band]
+    : [edgeHtml(sight, links, isShared ? 1 - bottom : undefined), halfHtml(sight, 1 - bottom, mark), band, halfHtml(sight, bottom, mark), isShared ? edgeHtml(sight, '', bottom) : handHtml(sight, mark)];
   return [
-    edgeHtml(sight, links.map(([what, words]) => `<button data-do="${what}" ${what === 'undo' && !ui.canUndo ? 'disabled' : ''}>${words}</button>`).join(''), isShared ? 1 - bottom : undefined),
-    halfHtml(sight, 1 - bottom, mark),
-    ui.replay?.band ?? bandHtml(sight, question, ui),
-    halfHtml(sight, bottom, mark),
-    isShared ? edgeHtml(sight, '', bottom) : handHtml(sight, mark),
+    ...halves,
     trayHtml(sight, question, ui, mark),
     question?.menu && ui.list === null && !ui.keys && !ui.codes ? menuHtml(question.menu) : '',
   ].join('');
@@ -40,10 +40,10 @@ export function tableHtml(sight, question, ui) {
 
 // ---- The band in the middle: whose turn, the battle, the question and its buttons ----
 
-export function turnHtml({ view, bottom, solo, seats, names }) {
+export function turnHtml({ view, bottom, solo, seats, names, isSideways }) {
   if (!view.turn) return '<div class="turnbox"><b>Start</b></div>';
   const isNear = view.active === bottom;
-  return `<div class="turnbox"><b>Turn ${view.turn}</b><span>${isNear ? '▼' : '▲'} ${isNear && !solo && !seats ? 'Your' : `${names[view.active]}'s`} turn</span></div>`;
+  return `<div class="turnbox"><b>Turn ${view.turn}</b><span>${(isSideways ? '◀▶' : '▼▲')[isNear ? 0 : 1]} ${isNear && !solo && !seats ? 'Your' : `${names[view.active]}'s`} turn</span></div>`;
 }
 
 export function battleHtml(sight) {
@@ -95,25 +95,26 @@ const KEYS = [
   ['Tab', 'go to the next thing that you can use'],
   ['Enter', 'click the card, or press the button'],
   ['Space', 'press the dark button'],
-  ['1 to 9', 'press the buttons next to the card or in the middle'],
+  ['1 to 9', 'press the buttons next to the card or the question'],
   ['Esc', 'take back your picks, or close something'],
   ['Ctrl+Z', 'take back the last decision'],
 ];
 const trayBox = (title, inside, kind = '', button = '') => `<section class="tray ${kind}">${title ? `<header><b>${title}</b>${button}</header>` : ''}<div class="inside">${inside}</div></section>`;
 const closeButton = buttonHtml({ words: 'Close', do: 'close' });
 
-function trayHtml({ view, names }, question, { keys, list, aside, replay, codes }, mark) {
+function trayHtml({ view, names, isSideways }, question, { keys, list, aside, replay, codes }, mark) {
+  const over = isSideways ? (view.player ? ' left' : ' right') : ''; // the half of the other player, as always
   if (codes) return trayBox('Scan your code with the camera of your phone', codes, 'codes', closeButton);
   if (keys) return trayBox('Keys', (replay?.keys ?? KEYS).map(([key, does]) => `<p><kbd>${key}</kbd> ${does}</p>`).join(''), 'keys', closeButton);
   if (list !== null) {
     const { trash } = view.players[list];
-    return trayBox(`Trash of ${names[list]}: ${trash.length ? `${plural(trash.length, 'card')}, the newest first` : 'no cards yet'}`, trash.map(card => smallCard(card, view.cards[card.id], { zone: 'list' })).join(''), '', closeButton);
+    return trayBox(`Trash of ${names[list]}: ${trash.length ? `${plural(trash.length, 'card')}, the newest first` : 'no cards yet'}`, trash.map(card => smallCard(card, view.cards[card.id], { zone: 'list' })).join(''), over, closeButton);
   }
   if (!question?.tray || aside) return '';
   const { title, cards, tiles } = question.tray;
-  if (tiles) return trayBox('', tiles.map(tileHtml).join(''), 'tiles');
+  if (tiles) return trayBox('', tiles.map(tileHtml).join(''), `tiles${over}`);
   const draw = cards.length <= BIG_CARDS ? bigCard : smallCard;
-  return trayBox(title, cards.map(card => draw(card, view.cards[card.id], { zone: 'looking', key: cardKey(card.uid), mark: mark(cardKey(card.uid)) })).join(''), cards.length <= BIG_CARDS ? 'bigs' : '');
+  return trayBox(title, cards.map(card => draw(card, view.cards[card.id], { zone: 'looking', key: cardKey(card.uid), mark: mark(cardKey(card.uid)) })).join(''), (cards.length <= BIG_CARDS ? 'bigs' : '') + over);
 }
 const tileHtml = ({ key, marks, uid, html, isNumber }) => `<button class="tile ${isNumber ? 'digit' : 'words'} ${marks}" data-key="${key}" ${uid === undefined ? '' : `data-uid="${uid}"`} tabindex="0">${html}</button>`;
 
@@ -165,10 +166,11 @@ export function logHtml(history, cards, seen, names = namesOf(false)) {
 }
 
 /** An arrow from the attacker to its target, over the cards. All in pixels, from the corner of the table. @param unit 1/720 of the height of the screen */
-export function arrowHtml({ width, height }, from, to, unit) {
-  const isDown = from.top < to.top;
-  const [x1, y1] = [from.left + from.width / 2, isDown ? from.top + from.height : from.top];
-  const [x2, y2] = [to.left + to.width / 2, isDown ? to.top : to.top + to.height];
+export function arrowHtml({ width, height }, from, to, unit, isSideways) {
+  const isOn = isSideways ? from.left < to.left : from.top < to.top; // or it goes back: to the left, or up
+  /** The middle of the side of a card that looks at the other one. */
+  const sideOf = ({ left, top, width: wide, height: high }, isEnd) => (isSideways ? [isEnd ? left + wide : left, top + high / 2] : [left + wide / 2, isEnd ? top + high : top]);
+  const [[x1, y1], [x2, y2]] = [sideOf(from, isOn), sideOf(to, !isOn)];
   const angle = Math.atan2(y2 - y1, x2 - x1);
   const back = (length, aside) => `${x2 - Math.cos(angle) * length - Math.sin(angle) * aside} ${y2 - Math.sin(angle) * length + Math.cos(angle) * aside}`;
   return `<svg class="arrow" width="${width}" height="${height}"><path d="M ${x1} ${y1} L ${back(20 * unit, 0)}" stroke-width="${9 * unit}"/>

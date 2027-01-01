@@ -13,9 +13,10 @@ export const withNames = (text, names) => text.replace(/\bPlayer ([12])\b/g, (_,
  * @param seats what each player is called besides their name, if a match is watched again
  * @param phones the players have their hands on phones
  * @param screen which of these screens it is then: "table", or "hand" for a phone
+ * @param layout how the table lies then: "turning", or "sideways" with the players next to each other
  * @param pictures the names of all pictures that there are, a Set
  */
-export function sightOf({ view: { cards: records, ...rest }, people, seats, phones = false, screen }, pictures = new Set()) {
+export function sightOf({ view: { cards: records, ...rest }, people, seats, phones = false, screen, layout }, pictures = new Set()) {
   const view = { ...rest, cards: Object.fromEntries(Object.entries(records).map(([id, record]) => [id, { ...record, hasPicture: pictures.has(id) }])) };
   const places = new Map();
   const put = (cards, side, zone) => cards.filter(Boolean).forEach(card => places.set(card.uid, { card, side, zone }));
@@ -27,19 +28,21 @@ export function sightOf({ view: { cards: records, ...rest }, people, seats, phon
 
   const { prompt, cards, player, active } = view;
   const solo = people.length === 2;
+  const isSideways = screen === 'table' && layout === 'sideways';
   const card = uid => places.get(uid)?.card;
   const record = uid => cards[card(uid)?.id ?? (uid === prompt?.source ? prompt?.sourceId : undefined)]; // a card that left to pay its own cost is only in the question
   return {
     view,
     prompt: prompt?.options && prompt, // only if somebody at the screen has to decide
-    /** One person plays both sides: then the table turns to the player whose turn it is, and the hand is that of the one who decides. */
+    /** Both players are at this screen: then the table turns to the player whose turn it is. If one person plays both, the hand is that of the one who decides. */
     solo,
     seats,
     phones,
     screen,
     names: namesOf(phones),
-    /** With two people at the table it doesn't turn: each of them keeps their side. */
-    bottom: screen === 'table' ? 0 : solo ? (active ?? player) : player,
+    isSideways,
+    /** The player at the bottom, or on the left if the table lies sideways: it doesn't turn then. */
+    bottom: isSideways ? 0 : solo ? (active ?? player) : player,
     place: uid => places.get(uid),
     card,
     record,
