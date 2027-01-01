@@ -1,5 +1,6 @@
 // Draws the table: the two halves, and the hand. The other half is turned round, as on a real table: its Characters face yours. If the
-// table lies sideways, the halves are next to each other, and the Characters of both stand in the middle.
+// table lies sideways, the halves are next to each other, and the Characters of both are in the middle. Each player's cards face that player
+// then: so an active card lies on its side on the screen, and a rested one stands.
 
 import { paintOf, pictureOf, smallCard } from './cards.js';
 import { esc, namesOf } from './sight.js';
@@ -19,11 +20,13 @@ const empty = words => `<span class="void">${words}</span>`;
 /** The distance between cards that lie in a row or a pile, so that they fit: as far apart as possible, up to `most`. */
 const stepFor = (cards, room, most) => Math.min(most, room / Math.max(1, cards - 1)).toFixed(2);
 
-/** The cards lie on their side, one over the other: the top one is seen whole. */
-function lifeHtml({ view }, cards) {
-  const step = stepFor(cards.length, 11.8 - 6, 1.7); // a card is 6rem high, see .lifecard
+/** The cards lie on their side, as the player sees them, one over the other: the top one is seen whole. Sideways it is the nearest to the player, and otherwise the lowest on the screen. */
+function lifeHtml({ view, bottom, isSideways }, side) {
+  const cards = view.players[side].life;
+  const step = isSideways ? stepFor(cards.length, 11.6 - 6, 1.4) : stepFor(cards.length, 11.8 - 6, 1.7); // a card is 6rem high, see .lifecard
+  const from = isSideways ? (side === bottom ? 'left' : 'right') : 'top';
   const pile = cards.toReversed().map((card, i) => {
-    const place = `top:${(i * step).toFixed(2)}rem`;
+    const place = `${from}:${((isSideways ? cards.length - 1 - i : i) * step).toFixed(2)}rem`; // sideways the top one is next to the number
     if (!card) return `<i class="lifecard" style="${place}"></i>`;
     const { colors, name } = view.cards[card.id];
     return `<button class="lifecard up" tabindex="-1" data-uid="${card.uid}" data-key="" style="${place};--paint:${paintOf(colors)}">${esc(name)}</button>`;
@@ -33,40 +36,42 @@ function lifeHtml({ view }, cards) {
     <div class="total"><b>${cards.length}</b>Life</div><div class="stack">${pile.join('') || empty(isOut ? 'No Life left' : 'Life')}</div></div>`;
 }
 
-/** The cost area: active DON!! cards upright, rested ones sideways, each kind with its number. */
-function costArea({ active, rested, held }, side, mark) {
-  const group = (kind, amount, room, most) => {
+/** The cost area: active DON!! cards upright, rested ones on their side, as the player sees them, and each kind with its number. */
+function costArea({ active, rested, held }, side, mark, isSideways) {
+  const group = (kind, amount) => {
     const { marks = '', count = 0, which, tab } = mark(donKey(kind, side));
-    const step = stepFor(amount, room, most);
+    const isLying = (kind === 'rested') !== isSideways;
+    const step = isLying ? stepFor(amount, 16.2, 4.8) : stepFor(amount, 17.6, 3.6);
     const cards = Array.from({ length: amount }, (_, i) => {
       const isPicked = which ? which.includes(i) : i < count;
       const place = `left:${(i * step).toFixed(2)}rem`;
-      return `<button class="don ${kind} ${marks.replace('picked', '')} ${isPicked ? 'picked' : ''}" data-key="${donKey(kind, side)}" data-i="${i}" tabindex="${tab && !i ? 0 : -1}" aria-label="${kind} DON!!" style="${place}">DON!!</button>`;
+      return `<button class="don ${kind} ${isLying ? 'lying' : ''} ${marks.replace('picked', '')} ${isPicked ? 'picked' : ''}" data-key="${donKey(kind, side)}" data-i="${i}" tabindex="${tab && !i ? 0 : -1}" aria-label="${kind} DON!!" style="${place}">DON!!</button>`;
     });
     return `<div class="dongroup ${kind}"><div class="total"><b>${amount}</b>${kind}</div><div class="row">${cards.join('')}</div></div>`;
   };
-  return `<div class="costarea">${group('active', active, 17.6, 3.6)}${group('rested', rested, 16.2, 4.8)}
+  return `<div class="costarea">${group('active', active)}${group('rested', rested)}
     ${held ? `<small class="held">${held} rested: not active next turn</small>` : ''}</div>`;
 }
 
 /** @param mark what the question says about a key: { marks, number, doing, count, which, tab }, see ask.js: `count` and `which` are about DON!! cards */
 export function halfHtml(sight, side, mark) {
   const { view, bottom, names, isSideways } = sight;
-  const { leader, characters, stage, life, deck, trash, don } = view.players[side];
+  const { leader, characters, stage, deck, trash, don } = view.players[side];
+  const draw = (card, more) => smallCard(card, view.cards[card.id], { ...more, isLying: Boolean(card.rested) !== isSideways });
   const slot = (area, card, words) => {
     const key = card && cardKey(card.uid);
-    return `<div class="slot" style="grid-area:${area}">${card ? smallCard(card, view.cards[card.id], { zone: 'field', key, mark: mark(key) }) : empty(words)}</div>`;
+    return `<div class="slot" style="grid-area:${area}">${card ? draw(card, { zone: 'field', key, mark: mark(key) }) : empty(words)}</div>`;
   };
   const [top] = trash;
   const shown = view.revealed.filter(card => card.owner === side).at(-1); // next to the deck
   return `<section class="half ${side === bottom ? 'near' : 'far'} ${view.active === side ? 'turn' : ''}" aria-label="${names[side]}">
     ${[0, 1, 2, 3, 4].map(i => slot(`c${i + 1}`, characters[i], 'Character')).join('')}${slot('leader', leader, 'Leader')}${slot('stage', stage, 'Stage')}
-    ${lifeHtml(sight, life)}${costArea(don, side, mark)}
+    ${lifeHtml(sight, side)}${costArea(don, side, mark, isSideways)}
     <div class="pile dondeck"><div class="back don ${don.deck ? '' : 'none'}"><span><b>${don.deck}</b>DON!! deck</span></div></div>
     <div class="pile deck"><div class="back ${deck ? '' : 'none'} ${deck > 0 && deck < 6 ? 'low' : ''}"><span><b>${deck}</b>Deck</span></div></div>
     <button class="pile trash" data-do="trash${side}" aria-label="Trash of ${names[side]}, ${trash.length} cards: show them">
-      ${top ? smallCard(top, view.cards[top.id], { zone: 'pile' }) : empty('')}<b>Trash ${trash.length}</b></button>
-    <div class="free">${shown ? `${smallCard(shown, view.cards[shown.id], { zone: 'revealed' })}<b>Revealed</b>` : ''}</div>
+      ${top ? draw(top, { zone: 'pile' }) : empty('')}<b>Trash ${trash.length}</b></button>
+    <div class="free">${shown ? `${draw(shown, { zone: 'revealed' })}<b>Revealed</b>` : ''}</div>
     ${isSideways ? `<div class="notes">${notesHtml(view.players[side])}</div>` : ''}
   </section>`;
 }

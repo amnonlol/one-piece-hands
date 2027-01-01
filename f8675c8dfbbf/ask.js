@@ -48,6 +48,9 @@ export function readQuestion(sight, clicked) {
 /** The numbers of the options that a click on this key could mean. */
 const optionsOf = (keys, key) => [...keys.keys()].filter(i => keys[i] === key);
 
+/** The mark of a card that can be used: a paler one if nothing would come of it now, whatever is done with it. @param possible the numbers of its options */
+const markFor = ({ prompt }, possible) => possible.length > 0 && (possible.every(i => prompt.options[i].nothing) ? 'can idle' : 'can');
+
 // ---- Main Phase ----
 
 /** Playing a card, using an effect and attacking takes one click for each card. For DON!! it is first those, and then the card that gets them. */
@@ -83,8 +86,8 @@ function readMain(sight, { open, dons }, { keys, title, hint }) {
       if (key === gives) return markDon;
       const doing = [can(key, 'attack').length && 'Attack', can(key, 'activate').length && 'Effect'].filter(Boolean);
       const isTarget = onTarget(key).length > 0;
-      const isUseful = can(key, 'attack', 'activate', 'play').length > 0;
-      return { tab: isUseful || isTarget, doing, marks: [isUseful && 'can', isTarget && 'target', open === key && 'open'].filter(Boolean).join(' ') };
+      const canDo = markFor(sight, can(key, 'attack', 'activate', 'play'));
+      return { tab: Boolean(canDo) || isTarget, doing, marks: [canDo, isTarget && 'target', open === key && 'open'].filter(Boolean).join(' ') };
     },
     buttons: end(!open),
     menu: menuFor(sight, open, can(open, 'activate', 'play')),
@@ -129,7 +132,7 @@ function readCounter(sight, { open, to }, { keys }) {
   return {
     mark: key => ({
       tab: keys.includes(key) || getting.has(key),
-      marks: [keys.includes(key) && 'can', getting.has(key) && key !== receiver && 'canlittle', [open, to].includes(key) && 'open'].filter(Boolean).join(' '),
+      marks: [markFor(sight, optionsOf(keys, key)), getting.has(key) && key !== receiver && 'canlittle', [open, to].includes(key) && 'open'].filter(Boolean).join(' '),
     }),
     buttons: [{ words: used ? 'End counter' : options.length ? 'No Counter' : 'Go on', pick: [], first: !open }],
     menu: menuFor(sight, open, possible(open)),

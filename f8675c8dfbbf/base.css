@@ -236,7 +236,7 @@ i {
   background: var(--Yellow);
   color: #2b2200;
 }
-.foot .lying {
+.foot .resting {
   background: #0b0d10;
   color: #fff;
 }
@@ -309,19 +309,20 @@ i {
   color: #fff;
 }
 
-/* rested: the card lies on its side, its words stay upright */
-.spot.rested {
-  width: var(--h);
-  height: var(--w);
-}
 .rested .card {
   filter: brightness(.78) saturate(.75);
 }
-.rested .pictured > .picture {
+
+/* on its side, as a rested card usually is: its words stay upright. --turn is which way */
+.spot.lying {
+  width: var(--h);
+  height: var(--w);
+}
+.lying .pictured > .picture {
   top: calc((var(--w) - var(--h)) / 2);
   left: calc((var(--h) - var(--w)) / 2);
   width: var(--w);
-  transform: rotate(90deg);
+  transform: rotate(var(--turn, 90deg));
 }
 
 /* given DON!!: tucked under the card, sticking out */
@@ -355,7 +356,7 @@ i {
 .given b::before {
   content: '×';
 }
-.rested .given i {
+.lying .given i {
   left: calc(.6rem + var(--i) * 2.7rem);
   top: calc(100% - .7rem);
   width: 2.6rem;
@@ -364,7 +365,7 @@ i {
   line-height: 1.5rem;
   text-align: center;
 }
-.rested .given b {
+.lying .given b {
   left: calc(.8rem + min(var(--n), 5) * 2.7rem);
   top: calc(100% + .1rem);
   line-height: 1.5rem;
@@ -375,6 +376,11 @@ i {
 /* the dark gap keeps the edge apart from the colour of the card: gold next to Yellow, red next to Red */
 .can {
   box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .45rem var(--can), 0 0 1.4rem .3rem #ffc62999;
+}
+/* nothing would come of it now: a click asks first */
+.can.idle {
+  --can: #c0ae7c;
+  box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .45rem var(--can);
 }
 .canlittle {
   box-shadow: 0 0 0 .15rem #0b1b22, 0 0 0 .28rem var(--can), 0 .3rem .7rem #0009;

@@ -74,9 +74,10 @@ export function phoneHtml({ seat, sight, question, ui, state, hasKey = true }) {
   const cards = sight ? groupsOf(sight, question, ui) : [];
   const isEmpty = sight && !tiles && !cards.some(group => group.cards.length);
   const isAsking = state === 'open' && question && !ui.sure;
+  const isCountering = sight?.prompt?.question === 'counter'; // then only the Counters matter, see phone.css
   return `${headHtml(seat, sight, state, hasKey)}
     <section class="ask ${kind}" role="status"><div><b>${esc(title)}</b>${hint ? `<p>${hint}</p>` : ''}</div>${sight && isAsking ? battleHtml(sight) : ''}</section>
-    <div class="cards">${tiles ? `<div class="tiles">${tiles.map(tileHtml).join('')}</div>` : ''}${cards.map(({ title: words, cards: some }) => groupHtml(words, some, sight, question)).join('')}
+    <div class="cards ${isCountering ? 'countering' : ''}">${tiles ? `<div class="tiles">${tiles.map(tileHtml).join('')}</div>` : ''}${cards.map(({ title: words, cards: some }) => groupHtml(words, some, sight, question)).join('')}
       ${isEmpty ? '<p class="empty">No cards in hand</p>' : ''}</div>
     <footer>${isAsking ? receiversHtml(question.receivers) : ''}<div class="buttons">${[...toggle, ...buttons.filter(({ off }) => !off)].map(buttonHtml).join('')}</div></footer>`;
 }
